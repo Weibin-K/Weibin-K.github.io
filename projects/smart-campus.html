@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Campus IoT | Kong Weibin</title>
+<!-- The shared looks are in ../style.css -->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+<nav>
+  <a href="../index.html#projects">Back to projects</a>
+</nav>
+
+<main class="project">
+
+  <!-- PROJECT HEADER: change the words here -->
+  <header>
+    <p class="meta">SIT EDE3012 Internet of Things | Team of 5 | Nov 2026</p>
+    <h1>Smart Campus IoT: Live Crowd and Comfort Monitoring</h1>
+    <p class="summary">A campus map that shows live crowd levels and room comfort, and controls lighting and HVAC based on occupancy. My role: IoT sensor node, cloud data pipeline and web hosting.</p>
+  </header>
+
+  <!-- HEADER IMAGE: put the picture in projects/images/ and uncomment this line
+  <img class="header-image" src="images/smart-campus-header.jpg" alt="A short description of the picture">
+  -->
+
+  <section>
+    <h2>The problem</h2>
+    <p>
+      Students waste time walking to full study areas, gyms and food courts, while empty rooms
+      keep lights and air-con running. Our team built a campus map that shows live crowd levels
+      and room comfort, and controls lighting and HVAC based on occupancy.
+    </p>
+  </section>
+
+  <section>
+    <h2>What I built</h2>
+    <ul>
+      <li><strong>Sensor node</strong> (Arduino Uno WiFi Rev2): temperature, humidity, sound level, an RGB LCD, and a PWM-controlled fan that simulates HVAC.</li>
+      <li><strong>HVAC decision logic</strong> that combines crowd level with temperature and humidity thresholds to pick OFF, LOW, MEDIUM or HIGH.</li>
+      <li><strong>Fan speed control</strong> through a logic-level MOSFET (AOD4184) with PWM, kick-start logic and flyback protection.</li>
+      <li><strong>On-device location menu:</strong> a hardware-interrupt button lets users switch between 25 campus facilities. The choice is saved in EEPROM, so it survives power loss.</li>
+      <li><strong>Dual data pipeline:</strong> real-time MQTT (every 2 seconds) to a phone dashboard, plus HTTPS logging to Google Sheets for analysis.</li>
+      <li><strong>Google Apps Script web API:</strong> an authenticated JSON endpoint with input validation, facility lookup tables, automatic alerts, nightly daily summaries, and a live "latest readings" feed that merges my data with a teammate's crowd-counting data.</li>
+      <li><strong>Data freshness rules</strong> (Live, Delayed, Outdated), so the website never shows stale data as current.</li>
+      <li><strong>Hosting:</strong> the team website on GitHub Pages.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Engineering decisions</h2>
+    <ul>
+      <li>Rejected faulty sensor readings instead of logging them, and added calibration offsets after testing the DHT11 (within ±2 °C).</li>
+      <li>Rewrote the firmware to use fixed char buffers instead of String objects, which prevents memory fragmentation on a 6 KB RAM board during multi-day data collection.</li>
+      <li>Made the timers rollover-safe (millis), so they keep working through 49+ days of uptime.</li>
+      <li>Chose MQTT for control commands and Google Sheets for history, because each suits a different job: speed for control, storage for analysis.</li>
+      <li>Selected parts for the next stage: an HLK-LD2450 mmWave radar for people tracking, and nRF52810 BLE beacons for indoor positioning. I also designed a 3D-printed beacon enclosure in parametric CAD.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Team and coordination</h2>
+    <ul>
+      <li>Wrote the team's task tracker, data contract and onboarding README, so two new members could start in one day.</li>
+      <li>Defined shared facility IDs and MQTT topics across 4 boards.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Tech</h2>
+    <p>Arduino C++ · ESP32 · MQTT (HiveMQ) · Google Apps Script · JavaScript · REST/JSON · PWM · I2C · EEPROM · Interrupts · Google Sheets · GitHub Pages · 3D printing · BLE</p>
+  </section>
+
+  <section>
+    <h2>Live site</h2>
+    <p><a href="https://weibin-k.github.io/Smart-Campus-IoT/">weibin-k.github.io/Smart-Campus-IoT</a></p>
+  </section>
+
+  <!-- VIDEO: put the video file in projects/videos/ and uncomment this block
+  <section>
+    <h2>Demo video</h2>
+    <video controls width="100%" src="videos/demo.mp4"></video>
+  </section>
+  -->
+
+  <section>
+    <h2>The setup</h2>
+    <img src="images/smart-campus-setup.png" alt="The Smart Campus demo setup: the sensor node with its LCD display, a laptop showing the campus map, a laptop with the team slides, a tablet with the dashboard, and sticky notes with planning notes">
+    <p>The sensor node, the live campus map, the dashboard and our planning notes, set up together for the demo.</p>
+  </section>
+
+</main>
+
+</body>
+</html>

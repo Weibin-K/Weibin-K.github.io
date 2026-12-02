@@ -1,0 +1,271 @@
+/* =========================================================
+   STYLE: colours, layout and text
+   Change the colours in the :root box to restyle the whole page.
+   ========================================================= */
+
+:root {
+  --text: #e8e8f0;
+  --muted: #9a9ab0;
+  --line: rgba(255, 255, 255, 0.1);
+  --accent: #7dff3a;
+  --accent-2: #ff5f9e;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* The space background sits behind the whole page */
+body {
+  margin: 0;
+  background:
+    radial-gradient(ellipse 80% 45% at 50% 0%, rgba(110, 50, 190, 0.4) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 60% at 18% 35%, rgba(110, 50, 190, 0.45) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 60% at 82% 70%, rgba(40, 80, 220, 0.35) 0%, transparent 70%),
+    radial-gradient(ellipse at 50% 50%, #0b0716 0%, #03030a 80%);
+  background-attachment: fixed;
+  color: var(--text);
+  font-family: Arial, Helvetica, sans-serif;
+  line-height: 1.6;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* Top menu: fades out at the bottom, so there is no hard line under it */
+nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: flex-end;
+  gap: 24px;
+  padding: 18px 32px;
+  background: linear-gradient(rgba(5, 5, 8, 0.6), rgba(5, 5, 8, 0));
+}
+
+nav a {
+  color: var(--muted);
+}
+
+nav a:hover {
+  color: var(--text);
+  text-decoration: none;
+}
+
+/* The first screen: transparent, so the canvas shows through */
+.hero {
+  position: relative;
+  height: 100vh;
+  min-height: 560px;
+  background: transparent;
+}
+
+/* The canvas covers the whole screen, behind everything */
+#stars {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+/* The subtitle: plain text. script.js moves and fades it. */
+.subtitle {
+  position: fixed;
+  left: 0;
+  right: 0;
+  margin: 0;
+  z-index: 0;
+  text-align: center;
+  color: #dcdcea;
+  font-size: clamp(14px, 1.7vw, 24px);
+  letter-spacing: 1px;
+  text-shadow: 0 0 10px rgba(160, 210, 255, 0.6);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+/* Content sections sit above the star field */
+section {
+  position: relative;
+  z-index: 1;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 90px 24px;
+}
+
+/* The About section starts one and a half screens down, so the black hole has room to show first */
+.about {
+  margin-top: calc(150vh - 115px);   /* 115px is about 4 lines of text higher than before */
+}
+
+/* Project list: each post is a clickable box */
+a.post {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+}
+a.post:hover h3 {
+  text-decoration: underline;
+}
+.read-link {
+  display: inline-block;
+  margin-top: 8px;
+  color: #b9a8ff;
+}
+
+/* Project pages (the files inside the projects folder) */
+.project {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 110px 20px 60px;      /* the top space leaves room for the menu */
+  position: relative;
+  z-index: 1;
+}
+.project h1 {
+  margin-bottom: 8px;
+}
+.project section {
+  margin-top: 32px;
+}
+.project img,
+.project video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 16px 0;
+  border-radius: 8px;
+}
+.header-image {
+  margin-top: 24px !important;
+}
+
+section h2 {
+  font-size: 14px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0 0 24px;
+}
+
+.about p {
+  font-size: 18px;
+  color: var(--muted);
+}
+
+.about strong {
+  color: var(--text);
+}
+
+/* Project posts (blog style) */
+.post {
+  border-top: 1px solid var(--line);
+  padding: 28px 0;
+}
+
+.post:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.post h3 {
+  margin: 10px 0 8px;
+  font-size: 24px;
+}
+
+.summary {
+  margin: 0 0 12px;
+  color: var(--muted);
+}
+
+summary {
+  cursor: pointer;
+  color: var(--accent);
+}
+
+details p {
+  margin: 12px 0 0;
+}
+
+.contact p {
+  font-size: 18px;
+  color: var(--muted);
+}
+
+/* Phones and small screens */
+@media (max-width: 640px) {
+  nav {
+    padding: 14px 16px;
+    gap: 14px;
+    font-size: 14px;
+  }
+
+  section {
+    padding: 60px 18px;
+  }
+
+  .post h3 {
+    font-size: 20px;
+  }
+}
+
+/* Quotes in the About section: centred and larger */
+.about blockquote {
+  text-align: center;
+  line-height: 1.2;
+  max-width: 720px;
+  padding: 0;
+  border: none;
+}
+.about blockquote footer {
+  background: none;
+  color: #8a9099;
+  -webkit-text-fill-color: #8a9099;
+  display: block;
+  margin-top: 14px;
+  font-size: 0.55em;
+  opacity: 0.8;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* A slow silver sheen that glides across the About quote */
+@keyframes quote-silver {
+  0%   { background-position: 200% 50%; }
+  100% { background-position: -200% 50%; }
+}
+/* Pixel-style font for the quote, and more space above it */
+.about blockquote {
+  font-family: 'VT323', 'Courier New', monospace;
+  font-size: 2.6em;
+  margin: 140px auto 64px;
+  background: linear-gradient(100deg,
+    #c9d3de 0%, #7dd3fc 14%, #c4b5fd 28%, #f9a8d4 38%, #ffffff 48%,
+    #fde68a 58%, #6ee7b7 70%, #7dd3fc 82%, #c9d3de 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation: quote-silver 8s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .about blockquote { animation: none; background-position: 50% 50%; }
+}

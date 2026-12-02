@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Final Year Project: EMG Sensing Circuit | Kong Weibin</title>
+<!-- The shared looks are in ../style.css -->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+<nav>
+  <a href="../index.html#projects">Back to projects</a>
+</nav>
+
+<main class="project">
+
+  <!-- PROJECT HEADER: change the words here -->
+  <header>
+    <p class="meta">Sep 2021 to Jan 2022</p>
+    <h1>Final Year Project: EMG Sensing Circuit</h1>
+    <p class="summary">An electromyography (EMG) sensing circuit built on Arduino, with a PCB designed from scratch.</p>
+  </header>
+
+  <!-- HEADER IMAGE: put the picture in projects/images/ and uncomment this line
+  <img class="header-image" src="images/emg-header.jpg" alt="A short description of the picture">
+  -->
+
+  <section>
+    <h2>Overview</h2>
+    <p>
+      This was my final year project for the Diploma in Biomedical Engineering at Ngee Ann
+      Polytechnic (Sep 2021 to Jan 2022). With my teammate See Boon Ping, I built an
+      electromyography (EMG) sensing circuit. It picks up the small electrical signal made when
+      a muscle contracts, and sends it to an Arduino, which talks to an Android app over
+      Bluetooth for music selection.
+    </p>
+  </section>
+
+  <section>
+    <h2>How it works</h2>
+    <ol>
+      <li>Electrodes on the skin pick up a very small muscle signal.</li>
+      <li>An instrumentation amplifier boosts the small difference between the electrodes.</li>
+      <li>A high-pass filter removes slow drift, and a low-pass filter removes fast noise.</li>
+      <li>An active full-wave rectifier flips the negative half of the signal, so the output rises with muscle activity.</li>
+      <li>The Arduino reads the signal and sends it over Bluetooth to the Android app.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>My role</h2>
+    <p>
+      I was responsible for the circuit prototype and testing, the PCB design in Eagle CAD, the
+      schematic diagrams, the Arduino program and the Bluetooth connection built with MIT App
+      Inventor. I also helped with component placement and soldering, and with logistics.
+    </p>
+  </section>
+
+  <section>
+    <h2>What the readings show</h2>
+    <p>
+      The serial plot rises into peaks each time the muscle contracts, and falls back to a low
+      resting level between contractions. The second recording shows a longer, sustained
+      contraction. The graph is in millivolts.
+    </p>
+  </section>
+
+  <section>
+    <h2>Hardest problem: isolating the signal</h2>
+    <p>
+      The hardest part was isolating the muscle signal from the noise around it. I used an
+      oscilloscope to check the signal at each stage, from the electrodes through to the
+      rectifier, so I could find which stage added noise or lost the signal.
+    </p>
+  </section>
+
+  <section>
+    <h2>Live demo of the signal</h2>
+    <p>Part 1 shows the signal test on an oscilloscope. Part 2 shows the circuit running on an Arduino Uno.</p>
+    <video controls width="100%" src="videos/emg-demo.mp4"></video>
+  </section>
+
+  <section>
+    <h2>The circuit</h2>
+    <p>The signal chain, from the electrodes to the Arduino.</p>
+    <img src="images/circuit-block-diagram.png" alt="Block diagram: electrodes, instrumentation amplifier, high-pass and low-pass filters, full-wave rectifier, Arduino, and Bluetooth to an Android app">
+    <p>The prototype on a breadboard, with the Arduino Uno connected.</p>
+    <img src="images/circuit-breadboard.png" alt="The EMG circuit built on a breadboard, connected to an Arduino Uno">
+    <p>The PCB layout, designed in Eagle CAD for the BPD EMG Music Selector.</p>
+    <img src="images/circuit-pcb.png" alt="PCB layout of the EMG music selector board">
+  </section>
+
+  <section>
+    <h2>Final results</h2>
+    <p>Serial plots from the Arduino. Each peak is a muscle contraction.</p>
+    <img src="images/result-plot-1.png" alt="Serial plot of repeated muscle contractions, peaks rising to about 35 to 40">
+    <img src="images/result-plot-2.png" alt="Serial plot of a longer, sustained muscle contraction">
+  </section>
+
+  <!-- GALLERY: add more pictures here, one <img> line each, then uncomment
+  <section>
+    <h2>Pictures</h2>
+    <img src="images/photo1.jpg" alt="Description of photo 1">
+  </section>
+  -->
+
+</main>
+
+</body>
+</html>

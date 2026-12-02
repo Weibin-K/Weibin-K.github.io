@@ -1,12 +1,135 @@
-﻿<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Weibin K - Portfolio</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kong Weibin | Portfolio</title>
+<!-- The page's looks are in style.css, and its animation is in script.js -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <h1>Hi, I'm Weibin</h1>
-  <p>Welcome to my portfolio.</p>
+
+<!-- The star field, behind the whole page -->
+<canvas id="stars"></canvas>
+
+<!-- The subtitle is plain text. script.js moves and fades it as you scroll. -->
+<p class="subtitle" id="subtitle">BEng (Hons) Electronics and Data Engineering, joint degree with TUM</p>
+
+<!-- Top menu -->
+<nav>
+  <a href="#about">About</a>
+  <a href="#projects">Projects</a>
+  <a href="#hobbies">Hobbies</a>
+  <a href="#contact">Contact</a>
+</nav>
+
+<!-- Hero: the star field, constellations and the black hole are drawn on the canvas -->
+<header class="hero" id="home"></header>
+
+<!-- About -->
+<section class="about" id="about">
+  <h2>About</h2>
+  <p>
+    Hi, and welcome to my page. This is where I share my projects and a bit of my everyday life.
+    I love exploring new ideas, and one day, <strong>NASA is my dream job!</strong>
+  </p>
+  <p>
+    I have a Diploma in Biomedical Engineering and am currently studying <strong>Electronics and Data
+    Engineering</strong> at the Singapore Institute of Technology (SIT). My coursework includes
+    mathematics, graph theory, data analytics and semiconductors.
+  </p>
+  <p>
+    I am also the Head of Programmes for SIT Integrates, a community service club that reaches out to
+    migrant workers and teaches them basic language classes in collaboration with MOM. Outside of class
+    I play piano, and enjoy outdoor nature and chess.
+  </p>
+  <blockquote>
+    "I am, and ever will be, a white socks, pocket protector, nerdy engineer."
+    <footer>Neil Armstrong</footer>
+  </blockquote>
+</section>
+
+<!-- Projects (blog style). Each box opens its own project page in the projects folder. -->
+<section id="projects">
+  <h2>Past projects</h2>
+
+  <a class="post" href="projects/ssia-ic-design-camp.html">
+    <div class="meta">
+      <span>2025</span>
+    </div>
+    <h3>SSIA Integrated Circuit Design Summer Camp</h3>
+    <p class="summary">Four days of chip design, company visits and conversations with engineers, organised by SSIA.</p>
+    <span class="read-link">Read the project →</span>
+  </a>
+
+  <a class="post" href="projects/smart-campus.html">
+    <div class="meta">
+      <span>Updated 15/11/26</span>
+    </div>
+    <h3>Smart Campus IoT: Wayfinding and Crowd Sensing</h3>
+    <p class="summary">A simplified campus wayfinding app for SIT students, built as a team project.</p>
+    <span class="read-link">Read the project →</span>
+  </a>
+
+  <a class="post" href="projects/netflix-app.html">
+    <div class="meta">
+      <span>Sep 2026 to present</span>
+    </div>
+    <h3>Netflix Catalogue Database App</h3>
+    <p class="summary">A catalogue app for INF2003 that uses a relational and a non-relational database.</p>
+    <span class="read-link">Read the project →</span>
+  </a>
+
+  <a class="post" href="projects/emg-circuit.html">
+    <div class="meta">
+      <span>Sep 2021 to Jan 2022</span>
+    </div>
+    <h3>Final Year Project: EMG Sensing Circuit</h3>
+    <p class="summary">An electromyography (EMG) sensing circuit built on Arduino, with a PCB designed from scratch.</p>
+    <span class="read-link">Read the project →</span>
+  </a>
+
+
+</section>
+
+<!-- Hobbies and others: co-curricular activities (CCA) -->
+<section id="hobbies">
+  <h2>Hobbies and others</h2>
+
+  <a class="post" href="projects/makanabout.html">
+    <div class="meta">
+      <span>Updated 25/09/26</span>
+    </div>
+    <h3>Makanabout: Aviation Edition</h3>
+    <p class="summary">A joint community outreach event for SIT Integrates and SIT Aviation.</p>
+    <span class="read-link">Read more →</span>
+  </a>
+
+  <a class="post" href="projects/wmhd-booths.html">
+    <div class="meta">
+      <span>Event: 11/10/26</span>
+    </div>
+    <h3>World Mental Health Day Activity Booths</h3>
+    <p class="summary">Planning activity booths for SIT Integrates at a national mental health event.</p>
+    <span class="read-link">Read more →</span>
+  </a>
+
+</section>
+
+<!-- Contact -->
+<section class="contact" id="contact">
+  <h2>Contact</h2>
+  <p>Want to work together or chat about a project? Get in touch.</p>
+  <p>
+    School: <a href="mailto:2400999@sit.singaporetech.edu.sg">2400999@sit.singaporetech.edu.sg</a><br>
+    Personal: <a href="mailto:k_wb@yahoo.com">k_wb@yahoo.com</a>
+  </p>
+</section>
+
+<!-- The animation code -->
+<script src="script.js"></script>
 </body>
 </html>

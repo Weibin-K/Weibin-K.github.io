@@ -61,6 +61,11 @@ nav a:hover {
   text-decoration: none;
 }
 
+/* The GitHub link sits at the left end of the bar; the rest stay on the right */
+nav .gh-link {
+  margin-right: auto;
+}
+
 /* The first screen: transparent, so the canvas shows through */
 .hero {
   position: relative;

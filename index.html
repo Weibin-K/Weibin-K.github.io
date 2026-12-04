@@ -57,6 +57,24 @@
 <section id="projects">
   <h2>Past projects</h2>
 
+  <a class="post" href="projects/smart-campus.html">
+    <div class="meta">
+      <span>Nov 2026</span>
+    </div>
+    <h3>Smart Campus IoT: Wayfinding and Crowd Sensing</h3>
+    <p class="summary">A simplified campus wayfinding app for SIT students, built as a team project.</p>
+    <span class="read-link">Read the project →</span>
+  </a>
+
+  <a class="post" href="projects/netflix-app.html">
+    <div class="meta">
+      <span>Present</span>
+    </div>
+    <h3>Netflix Catalogue Database App</h3>
+    <p class="summary">A catalogue app for INF2003 that uses a relational and a non-relational database.</p>
+    <span class="read-link">Read the project →</span>
+  </a>
+
   <a class="post" href="projects/ssia-ic-design-camp.html">
     <div class="meta">
       <span>2025</span>
@@ -66,27 +84,9 @@
     <span class="read-link">Read the project →</span>
   </a>
 
-  <a class="post" href="projects/smart-campus.html">
-    <div class="meta">
-      <span>Updated 15/11/26</span>
-    </div>
-    <h3>Smart Campus IoT: Wayfinding and Crowd Sensing</h3>
-    <p class="summary">A simplified campus wayfinding app for SIT students, built as a team project.</p>
-    <span class="read-link">Read the project →</span>
-  </a>
-
-  <a class="post" href="projects/netflix-app.html">
-    <div class="meta">
-      <span>Sep 2026 to present</span>
-    </div>
-    <h3>Netflix Catalogue Database App</h3>
-    <p class="summary">A catalogue app for INF2003 that uses a relational and a non-relational database.</p>
-    <span class="read-link">Read the project →</span>
-  </a>
-
   <a class="post" href="projects/emg-circuit.html">
     <div class="meta">
-      <span>Sep 2021 to Jan 2022</span>
+      <span>Jan 2022</span>
     </div>
     <h3>Final Year Project: EMG Sensing Circuit</h3>
     <p class="summary">An electromyography (EMG) sensing circuit built on Arduino, with a PCB designed from scratch.</p>
@@ -123,5 +123,37 @@
 
 <!-- The animation code -->
 <script src="script.js"></script>
+
+<!-- Sorts the Past projects boxes by the date in each box (oldest first).
+     Write the date as "Jan 2022", "2025" or "Present" and the box moves into place. -->
+<script>
+  (function () {
+    var months = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6,
+                   jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+
+    // Turns a date label into a number that goes up with time.
+    function dateValue(text) {
+      var t = text.trim().toLowerCase();
+      if (t.indexOf('present') !== -1) return Infinity;   // ongoing projects go last
+      var yearMatch = t.match(/(\d{4})/);
+      if (!yearMatch) return 0;
+      var month = 1;
+      var monthMatch = t.match(/^([a-z]{3})/);
+      if (monthMatch && months[monthMatch[1]]) month = months[monthMatch[1]];
+      return parseInt(yearMatch[1], 10) * 12 + (month - 1);
+    }
+
+    var section = document.getElementById('projects');
+    var posts = Array.prototype.slice.call(section.querySelectorAll('.post'));
+
+    posts.sort(function (a, b) {
+      var da = dateValue(a.querySelector('.meta span').textContent);
+      var db = dateValue(b.querySelector('.meta span').textContent);
+      return da < db ? -1 : (da > db ? 1 : 0);
+    });
+
+    posts.forEach(function (post) { section.appendChild(post); });
+  })();
+</script>
 </body>
 </html>

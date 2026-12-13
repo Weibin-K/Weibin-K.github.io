@@ -155,6 +155,20 @@ a.post:hover h3 {
   margin-top: 24px !important;
 }
 
+/* Photo grid: several pictures in a row, cropped to the same square */
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+.gallery img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  margin: 0;
+}
+
 section h2 {
   font-size: 14px;
   letter-spacing: 3px;

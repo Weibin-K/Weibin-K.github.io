@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nancy Grace Roman Space Telescope: Adopt a Pixel | Kong Weibin</title>
+<meta name="description" content="Meet NASA's Nancy Grace Roman Space Telescope, take the quiz, and claim your own free certificate for one pixel of its first images.">
+<!-- Social preview: what people see when this link is shared -->
+<meta property="og:type" content="article">
+<meta property="og:title" content="I adopted a pixel from NASA's Nancy Grace Roman Space Telescope">
+<meta property="og:description" content="Take the quiz, pick a pixel, and claim your own free certificate from NASA's first images.">
+<meta property="og:image" content="https://weibin-k.github.io/projects/images/roman/roman-pixel-certificate.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="I adopted a pixel from NASA's Nancy Grace Roman Space Telescope">
+<meta name="twitter:image" content="https://weibin-k.github.io/projects/images/roman/roman-pixel-certificate.jpg">
+<!-- Loads three.js (a 3D library) for the interactive telescope model -->
+<script type="importmap">
+{ "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<!-- The shared looks are in ../style.css -->
+<link rel="stylesheet" href="../style.css">
+<style>
+  /* Interactive bits for this post only */
+  .cta {
+    display: inline-block;
+    margin: 8px 0 0;
+    padding: 12px 22px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #05050a;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+  }
+  .cta:hover { text-decoration: none; filter: brightness(1.1); }
+
+  .share-bar { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 4px; }
+  .share-btn {
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text);
+    padding: 8px 14px;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .share-btn:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+  .share-note { font-size: 13px; color: var(--muted); min-height: 1em; }
+
+  /* Pixel picker */
+  .pixel-grid {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 4px;
+    max-width: 360px;
+    margin: 16px 0;
+  }
+  .pixel {
+    aspect-ratio: 1 / 1;
+    border: none;
+    border-radius: 3px;
+    background: rgba(154, 90, 200, 0.25);
+    cursor: pointer;
+    padding: 0;
+    transition: transform 0.12s, background 0.12s;
+  }
+  .pixel:hover { transform: scale(1.25); background: #b48ae0; }
+  .pixel.on { background: #6a2d91; box-shadow: 0 0 0 2px var(--accent); }
+  .pick-card {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-top: 12px;
+    background: rgba(255, 255, 255, 0.03);
+  }
+  .pick-card strong { color: var(--accent); }
+  .demo-note { font-size: 13px; color: var(--muted); }
+
+  /* Quiz */
+  .quiz-q { margin: 0 0 22px; }
+  .quiz-q p { margin: 0 0 10px; color: var(--text); }
+  .quiz-opt {
+    display: block;
+    width: 100%;
+    text-align: left;
+    margin: 6px 0;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+  }
+  .quiz-opt:hover:not([disabled]) { border-color: var(--accent); }
+  .quiz-opt[disabled] { cursor: default; }
+  .quiz-opt.right { border-color: var(--accent); background: rgba(125, 255, 58, 0.12); }
+  .quiz-opt.wrong { border-color: var(--accent-2); background: rgba(255, 95, 158, 0.12); }
+  .quiz-why { font-size: 14px; color: var(--muted); margin: 6px 0 0; }
+  .quiz-result { font-size: 20px; color: var(--text); margin-top: 16px; }
+
+  /* Did you know flip cards */
+  .facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+  .fact {
+    min-height: 150px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: rgba(106, 45, 145, 0.18);
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    padding: 16px;
+    cursor: pointer;
+  }
+  .fact .front { color: var(--accent); font-size: 13px; letter-spacing: 2px; text-transform: uppercase; }
+  .fact .back { display: none; margin-top: 10px; color: var(--muted); }
+  .fact.flipped .front { display: none; }
+  .fact.flipped .back { display: block; }
+  .fact.flipped { background: rgba(125, 255, 58, 0.08); }
+
+  /* 3D viewer */
+  .viewer {
+    position: relative;
+    height: 440px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 40%, rgba(110, 50, 190, 0.35), #05040d 70%);
+    touch-action: none;
+    cursor: grab;
+  }
+  .viewer:active { cursor: grabbing; }
+  .viewer canvas { display: block; width: 100%; height: 100%; }
+  .viewer-fallback {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: 20px;
+    text-align: center;
+    color: var(--muted);
+  }
+  .viewer-controls { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="../index.html#hobbies">Back to hobbies</a>
+</nav>
+
+<main class="project">
+
+  <header>
+    <p class="meta">December 2026</p>
+    <h1>I adopted a pixel from NASA's Nancy Grace Roman Space Telescope</h1>
+    <p class="summary">NASA's new space telescope is in orbit, and anyone can claim one pixel from its first images for free. Take the quiz, try the pixel picker, then get your own certificate.</p>
+    <a class="cta" href="https://science.nasa.gov/mission/roman-space-telescope/adopt-a-pixel/" target="_blank" rel="noopener">Get my free pixel →</a>
+    <div class="share-bar" data-text="I adopted a pixel from NASA's Nancy Grace Roman Space Telescope. Claim yours free:"></div>
+    <p class="share-note" aria-live="polite"></p>
+  </header>
+
+  <section>
+    <h2>Explore the telescope in 3D</h2>
+    <p>
+      Drag to rotate and scroll (or pinch) to zoom. Use the buttons below to pause the spin or reset the view.
+    </p>
+    <div class="viewer" id="viewer3d">
+      <p class="viewer-fallback">Loading the 3D view…</p>
+    </div>
+    <div class="viewer-controls">
+      <button class="share-btn" id="spin-toggle" type="button">Pause spin</button>
+      <button class="share-btn" id="view-reset" type="button">Reset view</button>
+    </div>
+    <p class="demo-note">
+      3D model: <a href="https://science.nasa.gov/3d-resources/" target="_blank" rel="noopener">NASA 3D Resources</a>.
+      This page is not an official NASA page.
+    </p>
+  </section>
+
+  <section>
+    <h2>Quiz: how well do you know Roman?</h2>
+    <p>Five questions, one answer each. Every answer shows why it's right.</p>
+    <div id="quiz"></div>
+    <div class="share-bar" id="quiz-share" hidden></div>
+    <p class="share-note" aria-live="polite"></p>
+  </section>
+
+  <section>
+    <h2>Pick a pixel</h2>
+    <p>
+      The certificate shows one pixel in a grid. Click a square to see how it would look on your
+      certificate. <span class="demo-note">This picker is a demo and does not claim a real pixel.
+      To get a real one, use NASA's official form.</span>
+    </p>
+    <div class="pixel-grid" id="pixel-grid" role="group" aria-label="Pixel picker grid"></div>
+    <div class="pick-card" id="pick-card" hidden>
+      <p><strong id="pick-title"></strong></p>
+      <p id="pick-text"></p>
+      <div class="share-bar" id="pick-share"></div>
+      <p class="share-note" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Did you know?</h2>
+    <p>Tap a card to flip it.</p>
+    <div class="facts">
+      <button class="fact" type="button">
+        <span class="front">Mother of Hubble</span>
+        <span class="back">The telescope is named after Nancy Grace Roman, NASA's first chief of astronomy, who is often called the "mother of Hubble".</span>
+      </button>
+      <button class="fact" type="button">
+        <span class="front">Wide view</span>
+        <span class="back">NASA says the Wide Field Instrument has a field of view at least 100 times larger than Hubble's, with the same sharpness.</span>
+      </button>
+      <button class="fact" type="button">
+        <span class="front">Blocking the star</span>
+        <span class="back">The Coronagraph Instrument blocks a star's glare so that faint light from planets orbiting it can be seen directly.</span>
+      </button>
+      <button class="fact" type="button">
+        <span class="front">Far out</span>
+        <span class="back">Roman sits at the Sun-Earth L2 point, about one million miles from Earth, and follows a large orbit around it.</span>
+      </button>
+    </div>
+  </section>
+
+  <section>
+    <h2>What the telescope does</h2>
+    <p>
+      The Nancy Grace Roman Space Telescope is designed to explore dark matter, dark energy and exoplanets.
+      It carries two instruments:
+    </p>
+    <ul>
+      <li>
+        <strong>The Wide Field Instrument</strong> is a 300-megapixel infrared camera. It has the same
+        sharpness as Hubble, but NASA says its field of view is at least 100 times larger. Each image covers
+        a patch of sky about 1.5 times the apparent width of a full Moon.
+      </li>
+      <li>
+        <strong>The Coronagraph Instrument</strong> is a technology demonstration. It blocks the glare of a
+        star so that the faint light reflected by planets orbiting it can be seen directly.
+      </li>
+    </ul>
+    <p>
+      Because the camera sees such a wide area at high sharpness, Roman can survey large parts of the sky
+      quickly. NASA plans a statistical census of planetary systems and wide-area infrared surveys of deep
+      sky regions, and the data will be made public as soon as it is processed.
+    </p>
+  </section>
+
+  <section>
+    <h2>Who was Nancy Grace Roman?</h2>
+    <p>
+      The telescope is named after Dr Nancy Grace Roman (1925 to 2018), NASA's first chief of astronomy.
+      She is often called the "mother of Hubble" because she championed the space telescope programme
+      that became Hubble, and she drove NASA's Great Observatories programme, which also includes Chandra,
+      Compton and Spitzer. Naming the telescope after her is a way of remembering the person who helped
+      make space astronomy what it is today.
+    </p>
+  </section>
+
+  <section>
+    <h2>Launch and orbit</h2>
+    <p>
+      Roman launched on a SpaceX Falcon Heavy from Launch Complex 39A at NASA's Kennedy Space Center in
+      Florida on 30 August 2026. NASA had targeted the launch for early September, ahead of its commitment
+      to launch no later than May 2027.
+    </p>
+    <p>
+      The telescope is heading for the Sun-Earth L2 point, about one million miles from Earth, the same
+      region where the James Webb Space Telescope operates. Rather than sitting at a fixed point, Roman
+      follows a large orbit around L2. The primary mission lasts five years, with an optional five-year
+      extension.
+    </p>
+  </section>
+
+  <section>
+    <h2>The first images</h2>
+    <p>
+      NASA released Roman's first images in early December 2026. The first image shows the Carina Nebula
+      complex, a star-forming region, and it is the picture that the pixel programme is built around.
+      The full images are not yet available to participants, and NASA says they will be accessible
+      from the following year.
+    </p>
+  </section>
+
+  <section>
+    <h2>Get your own pixel</h2>
+    <p>
+      NASA's Adopt a Pixel campaign lets anyone claim one pixel from the telescope's first images and
+      receive a personalised certificate. Based on NASA's campaign information:
+    </p>
+    <ol>
+      <li>Go to NASA's Adopt a Pixel page for the Roman Space Telescope.</li>
+      <li>Enter your first and last name and an email address.</li>
+      <li>The site generates a certificate that shows your unique pixel identification number. Download it from the page.</li>
+    </ol>
+    <ul>
+      <li><strong>It is free</strong> and open to anyone.</li>
+      <li><strong>One pixel per email address.</strong> Your email is also how the site looks up your pixel later, so do not share an address between people.</li>
+      <li><strong>Made for sharing.</strong> The certificate is designed to be shared on social media.</li>
+    </ul>
+    <p>
+      The steps and fields above come from NASA's campaign summary. Check the official form for the
+      exact current wording before you fill it in.
+    </p>
+    <a class="cta" href="https://science.nasa.gov/mission/roman-space-telescope/adopt-a-pixel/" target="_blank" rel="noopener">Claim my pixel on NASA's site →</a>
+  </section>
+
+  <section>
+    <h2>My certificate</h2>
+    <p>
+      This is the certificate I received, showing the pixel I adopted from the first images. The pixel is
+      marked in the grid on the left of the certificate, and the unique number is printed at the bottom.
+    </p>
+    <div class="gallery">
+      <img src="images/roman/roman-pixel-certificate.jpg" alt="NASA certificate stating that Weibin Kong has officially adopted one pixel from Nancy Grace Roman Space Telescope's first images, with a pixel identification number at the bottom">
+    </div>
+    <p>
+      Why it is worth doing: the pixel is one small part of a much larger picture. Your pixel is a
+      fragment of light that NASA captured, and it is a personal link to a telescope that will spend
+      the next decade looking at the universe.
+    </p>
+    <div class="share-bar" data-text="Here's my certificate for a pixel of NASA's Nancy Grace Roman Space Telescope. You can claim one free too:"></div>
+    <p class="share-note" aria-live="polite"></p>
+  </section>
+
+  <section>
+    <h2>Sources</h2>
+    <ul>
+      <li><a href="https://science.nasa.gov/mission/roman-space-telescope/adopt-a-pixel/" target="_blank" rel="noopener">NASA: Adopt a Pixel (Roman Space Telescope)</a></li>
+      <li><a href="https://science.nasa.gov/missions/roman-space-telescope/9-things-to-know-about-nasas-nancy-grace-roman-space-telescope/" target="_blank" rel="noopener">NASA: 9 things to know about the Nancy Grace Roman Space Telescope</a></li>
+      <li><a href="https://science.nasa.gov/mission/roman-space-telescope/first-images/" target="_blank" rel="noopener">NASA: Roman's first images</a></li>
+    </ul>
+  </section>
+
+</main>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+
+const host = document.getElementById('viewer3d');
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+} catch (err) {
+  host.querySelector('.viewer-fallback').textContent =
+    'The 3D view needs WebGL, which this browser does not seem to support.';
+}
+
+if (renderer) {
+  host.querySelector('.viewer-fallback').remove();
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  host.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+  const startPos = new THREE.Vector3(7, 3, 9);
+  const startTarget = new THREE.Vector3(0, -0.2, 0.6);
+  camera.position.copy(startPos);
+
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.target.copy(startTarget);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.enablePan = false;
+  controls.minDistance = 4;
+  controls.maxDistance = 16;
+  controls.autoRotate = !reduceMotion;
+  controls.autoRotateSpeed = 1.2;
+  controls.update();
+
+  // Lights
+  scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+  const key = new THREE.DirectionalLight(0xffffff, 1.2);
+  key.position.set(5, 8, 4);
+  scene.add(key);
+  const rim = new THREE.DirectionalLight(0xb48ae0, 0.9);
+  rim.position.set(-6, 2, -4);
+  scene.add(rim);
+
+  // Materials
+  const silver = new THREE.MeshStandardMaterial({ color: 0xc9d3de, metalness: 0.7, roughness: 0.35 });
+  const dark = new THREE.MeshStandardMaterial({ color: 0x2a2a38, metalness: 0.4, roughness: 0.6 });
+  const gold = new THREE.MeshStandardMaterial({ color: 0xd4a64a, metalness: 0.9, roughness: 0.25 });
+  const solar = new THREE.MeshStandardMaterial({ color: 0x1e3a5f, metalness: 0.2, roughness: 0.4 });
+
+  // Build the telescope. The optical axis points along +z.
+  const model = new THREE.Group();
+  model.rotation.x = -0.25;
+  scene.add(model);
+
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  const up = new THREE.Vector3(0, 1, 0);
+  function part(geo, mat, pos, rot) {
+    const m = new THREE.Mesh(geo, mat);
+    m.position.copy(pos);
+    if (rot) m.rotation.set(rot[0], rot[1], rot[2]);
+    model.add(m);
+    return m;
+  }
+  function beam(a, b, radius, mat) {
+    const dir = new THREE.Vector3().subVectors(b, a);
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, dir.length(), 12), mat);
+    m.position.copy(a).add(b).multiplyScalar(0.5);
+    m.quaternion.setFromUnitVectors(up, dir.clone().normalize());
+    model.add(m);
+  }
+
+  // Telescope tube, primary mirror, secondary mirror and struts
+  part(new THREE.CylinderGeometry(0.8, 0.9, 2.6, 40), silver, V(0, 0, 0), [Math.PI / 2, 0, 0]);
+  part(new THREE.CylinderGeometry(1.1, 1.1, 0.12, 48), gold, V(0, 0, 1.4), [Math.PI / 2, 0, 0]);
+  part(new THREE.TorusGeometry(1.1, 0.05, 12, 48), dark, V(0, 0, 1.4));
+  part(new THREE.CylinderGeometry(0.28, 0.28, 0.06, 32), silver, V(0, 0, 2.9), [Math.PI / 2, 0, 0]);
+  for (let i = 0; i < 3; i++) {
+    const a = (i * 2 * Math.PI) / 3;
+    beam(V(Math.cos(a) * 0.9, Math.sin(a) * 0.9, 1.46), V(0, 0, 2.87), 0.03, dark);
+  }
+
+  // Sunshield: three layers of gold and silver
+  for (let i = 0; i < 3; i++) {
+    part(new THREE.BoxGeometry(5.2, 3.2, 0.03), i % 2 === 0 ? gold : silver, V(0, 0, -1.6 - i * 0.08));
+  }
+
+  // Spacecraft bus, solar panels and antenna
+  part(new THREE.BoxGeometry(1.6, 1.0, 1.4), dark, V(0, -1.2, -0.4));
+  for (const s of [-1, 1]) {
+    beam(V(s * 0.8, -1.2, -0.4), V(s * 1.5, -1.2, -0.4), 0.05, dark);
+    part(new THREE.BoxGeometry(2.4, 0.04, 1.1), solar, V(s * 2.7, -1.2, -0.4));
+  }
+  part(new THREE.CylinderGeometry(0.3, 0.3, 0.03, 32), silver, V(0.7, -0.9, 0.5), [Math.PI / 2, 0, 0.5]);
+
+  // A few background stars
+  const starPos = [];
+  for (let i = 0; i < 400; i++) {
+    const r = 30 + Math.random() * 30;
+    const t = Math.random() * Math.PI * 2;
+    const p = Math.acos(2 * Math.random() - 1);
+    starPos.push(r * Math.sin(p) * Math.cos(t), r * Math.cos(p), r * Math.sin(p) * Math.sin(t));
+  }
+  const starGeo = new THREE.BufferGeometry();
+  starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPos, 3));
+  scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.12, transparent: true, opacity: 0.8 })));
+
+  // Load the NASA-style 3D model. If it loads, it replaces the simplified model above.
+  // The model is Draco-compressed, so the loader needs the Draco decoder.
+  const draco = new DRACOLoader();
+  draco.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/gltf/');
+  const gltfLoader = new GLTFLoader();
+  gltfLoader.setDRACOLoader(draco);
+  gltfLoader.load(
+    'models/roman-telescope.glb',
+    (gltf) => {
+      const real = gltf.scene;
+      const box = new THREE.Box3().setFromObject(real);
+      const centre = box.getCenter(new THREE.Vector3());
+      const size = box.getSize(new THREE.Vector3());
+      const scale = 4.5 / Math.max(size.x, size.y, size.z);
+      real.position.copy(centre).multiplyScalar(-scale);
+      real.scale.setScalar(scale);
+      scene.add(real);
+      model.visible = false;
+      host.dataset.model = 'loaded';
+    },
+    undefined,
+    (err) => {
+      console.error('Roman model failed to load:', err);
+      host.insertAdjacentHTML('afterend',
+        '<p class="demo-note">The 3D model could not be loaded, so a simplified version is shown.</p>');
+    }
+  );
+
+  // Sizing
+  function resize() {
+    const w = host.clientWidth, h = host.clientHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  new ResizeObserver(resize).observe(host);
+  resize();
+
+  // Buttons
+  const spin = document.getElementById('spin-toggle');
+  spin.textContent = controls.autoRotate ? 'Pause spin' : 'Start spin';
+  spin.addEventListener('click', () => {
+    controls.autoRotate = !controls.autoRotate;
+    spin.textContent = controls.autoRotate ? 'Pause spin' : 'Start spin';
+  });
+  document.getElementById('view-reset').addEventListener('click', () => {
+    camera.position.copy(startPos);
+    controls.target.copy(startTarget);
+    controls.update();
+  });
+
+  // Animate
+  (function loop() {
+    controls.update();
+    renderer.render(scene, camera);
+    requestAnimationFrame(loop);
+  })();
+}
+</script>
+
+<script>
+(function () {
+  var pageUrl = function () { return window.location.href; };
+
+  // ---------- Share buttons ----------
+  function buildShare(container, text) {
+    var url = pageUrl();
+    var full = text + ' ' + url;
+    var enc = encodeURIComponent;
+    var buttons = [
+      ['X', 'https://twitter.com/intent/tweet?text=' + enc(text) + '&url=' + enc(url)],
+      ['Facebook', 'https://www.facebook.com/sharer/sharer.php?u=' + enc(url)],
+      ['LinkedIn', 'https://www.linkedin.com/sharing/share-offsite/?url=' + enc(url)],
+      ['WhatsApp', 'https://wa.me/?text=' + enc(full)]
+    ];
+    buttons.forEach(function (b) {
+      var a = document.createElement('a');
+      a.className = 'share-btn';
+      a.href = b[1];
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.textContent = b[0];
+      container.appendChild(a);
+    });
+    var copy = document.createElement('button');
+    copy.type = 'button';
+    copy.className = 'share-btn';
+    copy.textContent = 'Copy link';
+    copy.addEventListener('click', function () {
+      var note = container.parentNode.querySelector('.share-note') || document.querySelector('.share-note');
+      var done = function () { if (note) note.textContent = 'Link copied. Paste it anywhere.'; };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(full).then(done, function () {});
+      } else {
+        var t = document.createElement('textarea');
+        t.value = full; document.body.appendChild(t); t.select();
+        try { document.execCommand('copy'); done(); } catch (e) {}
+        document.body.removeChild(t);
+      }
+    });
+    container.appendChild(copy);
+    if (navigator.share) {
+      var native = document.createElement('button');
+      native.type = 'button';
+      native.className = 'share-btn';
+      native.textContent = 'More…';
+      native.addEventListener('click', function () {
+        navigator.share({ title: document.title, text: text, url: url }).catch(function () {});
+      });
+      container.appendChild(native);
+    }
+  }
+  document.querySelectorAll('.share-bar[data-text]').forEach(function (bar) {
+    buildShare(bar, bar.getAttribute('data-text'));
+  });
+
+  // ---------- Quiz ----------
+  var questions = [
+    { q: 'Who is the telescope named after?',
+      options: ['Grace Hopper', 'Nancy Grace Roman', 'Katherine Johnson', 'Vera Rubin'], answer: 1,
+      why: 'Nancy Grace Roman was NASA\'s first chief of astronomy and is often called the "mother of Hubble".' },
+    { q: 'Which rocket launched Roman on 30 August 2026?',
+      options: ['Falcon 9', 'Falcon Heavy', 'Atlas V', 'Vulcan'], answer: 1,
+      why: 'It launched on a SpaceX Falcon Heavy from Launch Complex 39A at Kennedy Space Center.' },
+    { q: 'Where does Roman operate?',
+      options: ['Low Earth orbit', 'Around the Moon', 'The Sun-Earth L2 point', 'Orbiting Mars'], answer: 2,
+      why: 'Roman follows a large orbit around the Sun-Earth L2 point, about one million miles from Earth.' },
+    { q: 'Which instrument blocks a star\'s glare so faint planets can be seen?',
+      options: ['Wide Field Instrument', 'Coronagraph Instrument', 'The primary mirror', 'The star tracker'], answer: 1,
+      why: 'The Coronagraph Instrument is a technology demonstration for imaging exoplanets directly.' },
+    { q: 'How much larger is the Wide Field Instrument\'s field of view than Hubble\'s, according to NASA?',
+      options: ['About 2 times', 'At least 10 times', 'At least 100 times', 'The same'], answer: 2,
+      why: 'NASA says the field of view is at least 100 times larger, with the same sharpness as Hubble.' }
+  ];
+  var quiz = document.getElementById('quiz');
+  var score = 0, answered = 0;
+  questions.forEach(function (item, qi) {
+    var wrap = document.createElement('div');
+    wrap.className = 'quiz-q';
+    var p = document.createElement('p');
+    p.textContent = (qi + 1) + '. ' + item.q;
+    wrap.appendChild(p);
+    var why = document.createElement('p');
+    why.className = 'quiz-why';
+    why.hidden = true;
+    item.options.forEach(function (opt, oi) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'quiz-opt';
+      btn.textContent = opt;
+      btn.addEventListener('click', function () {
+        if (wrap.dataset.done) return;
+        wrap.dataset.done = '1';
+        answered++;
+        if (oi === item.answer) { btn.classList.add('right'); score++; }
+        else {
+          btn.classList.add('wrong');
+          wrap.querySelectorAll('.quiz-opt')[item.answer].classList.add('right');
+        }
+        why.textContent = (oi === item.answer ? 'Correct! ' : 'Not quite. ') + item.why;
+        why.hidden = false;
+        wrap.querySelectorAll('.quiz-opt').forEach(function (b) { b.disabled = true; });
+        if (answered === questions.length) showResult();
+      });
+      wrap.appendChild(btn);
+    });
+    wrap.appendChild(why);
+    quiz.appendChild(wrap);
+  });
+  function showResult() {
+    var result = document.createElement('p');
+    result.className = 'quiz-result';
+    result.textContent = 'You scored ' + score + ' out of ' + questions.length + '.';
+    quiz.appendChild(result);
+    var share = document.getElementById('quiz-share');
+    share.hidden = false;
+    share.innerHTML = '';
+    buildShare(share, 'I scored ' + score + '/' + questions.length + ' on the NASA Nancy Grace Roman Space Telescope quiz. Can you beat me?');
+  }
+
+  // ---------- Pixel picker (demo only) ----------
+  var grid = document.getElementById('pixel-grid');
+  var card = document.getElementById('pick-card');
+  var COLS = 10, ROWS = 16;
+  for (var r = 1; r <= ROWS; r++) {
+    for (var c = 1; c <= COLS; c++) {
+      (function (row, col) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'pixel';
+        b.setAttribute('aria-label', 'Pixel row ' + row + ', column ' + col);
+        b.addEventListener('click', function () {
+          grid.querySelectorAll('.pixel.on').forEach(function (x) { x.classList.remove('on'); });
+          b.classList.add('on');
+          card.hidden = false;
+          document.getElementById('pick-title').textContent = 'Demo pixel: row ' + row + ', column ' + col;
+          document.getElementById('pick-text').textContent =
+            'This is how a pixel would look on a certificate. It is a demo, not a real claim.';
+          var ps = document.getElementById('pick-share');
+          ps.innerHTML = '';
+          buildShare(ps, 'I picked a pixel in the NASA Nancy Grace Roman Space Telescope demo. Get a real one free:');
+        });
+        grid.appendChild(b);
+      })(r, c);
+    }
+  }
+
+  // ---------- Flip cards ----------
+  document.querySelectorAll('.fact').forEach(function (f) {
+    f.addEventListener('click', function () { f.classList.toggle('flipped'); });
+  });
+})();
+</script>
+
+</body>
+</html>

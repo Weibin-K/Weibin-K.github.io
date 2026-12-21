@@ -147,6 +147,9 @@
     color: var(--muted);
   }
   .viewer-controls { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+
+  /* Certificate: show the whole image, not a square crop */
+  .gallery img.certificate-full { aspect-ratio: auto; object-fit: contain; }
 </style>
 </head>
 <body>
@@ -321,7 +324,7 @@
       marked in the grid on the left of the certificate, and the unique number is printed at the bottom.
     </p>
     <div class="gallery">
-      <img src="images/roman/roman-pixel-certificate.jpg" alt="NASA certificate stating that Weibin Kong has officially adopted one pixel from Nancy Grace Roman Space Telescope's first images, with a pixel identification number at the bottom">
+      <img class="certificate-full" src="images/roman/roman-pixel-certificate.jpg" alt="NASA certificate stating that Weibin Kong has officially adopted one pixel from Nancy Grace Roman Space Telescope's first images, with a pixel identification number at the bottom">
     </div>
     <p>
       Why it is worth doing: the pixel is one small part of a much larger picture. Your pixel is a

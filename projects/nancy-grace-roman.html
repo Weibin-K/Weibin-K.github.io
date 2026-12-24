@@ -150,6 +150,13 @@
 
   /* Certificate: show the whole image, not a square crop */
   .gallery img.certificate-full { aspect-ratio: auto; object-fit: contain; }
+  .gallery img[src*="roman-pixel-certificate"] {
+    grid-column: 1 / -1;
+    width: 100%;
+    height: auto;
+    aspect-ratio: auto;
+    object-fit: contain;
+  }
 </style>
 </head>
 <body>

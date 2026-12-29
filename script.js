@@ -20,7 +20,7 @@
 
 
 /* ---------- 1. SETTINGS (change these to tune the feel) ---------- */
-const STAR_COUNT = 150;            // how many linked stars there are
+const STAR_COUNT = 200;            // how many linked stars there are
 const DUST_COUNT = 100;            // how many faint background stars there are (they never move)
 const PUSH_RADIUS = 260;           // how far your mouse pushes the name away (in pixels)
 // Wafer colours for the name dots, from left to right: pink, violet, teal, green, then gold (thin-film sheen on a silicon wafer)
@@ -29,7 +29,7 @@ const NAME_STEP = 5;               // one dot every 5 pixels (a bigger number me
 const AUTO_SCROLL_SPEED = 0.5;     // the slow scroll when the page first loads (pixels per frame)
 const SECTION_START_SPEED = 120;   // how fast a menu scroll starts (pixels per second)
 const SECTION_MAX_SPEED = 900;     // the fastest a menu scroll can get (pixels per second)
-const SECTION_GROWTH = 400;        // every this many pixels travelled, the speed grows about 2.7 times
+const SECTION_GROWTH = 400;        // every this many pixels ztravelled, the speed grows about 2.7 times
 const UP_BOOST = 1.3;              // scrolling back up is a little faster
 const HOLE_START = 0.15;           // the black hole appears after this fraction of the first screen
 const HOLE_EASE = 0.025;           // how fast the black hole grows (smaller = slower)
@@ -243,6 +243,7 @@ function makeStars() {
       hue: Math.random() * 360,
       phase: Math.random() * Math.PI * 2,
       flow: 0.5 + Math.random() * 0.8,   // how fast this star's light glows (different for each star)
+      tint: pickTint(),                  // most stars keep the blue sheen; some are gold, pink or white
       links: []                          // the stars this one is joined to
     });
   }
@@ -317,15 +318,58 @@ function makeStars() {
   }
 }
 
-// Makes the background stars. They stay still.
+// Colours for some stars: most keep the usual blue sheen, and a few are gold, pink, pale blue or white
+const TINTS = [
+  null, null, null, null,            // most stars: no tint
+  { h: 45, s: 90, l: 82 },           // warm gold
+  { h: 335, s: 85, l: 84 },          // soft pink
+  { h: 210, s: 60, l: 92 },          // pale blue
+  { h: 0, s: 0, l: 100 }             // white
+];
+function pickTint() {
+  return TINTS[Math.floor(Math.random() * TINTS.length)];
+}
+
+// Three depth layers for the background stars. Far stars are small and dim and move slowly when you scroll;
+// near stars are bigger, brighter and move fastest. That gap is what makes the sky look deep.
+const DUST_LAYERS = [
+  { speed: 0.12, size: 0.5, alpha: 0.35 },   // far
+  { speed: 0.3, size: 0.9, alpha: 0.6 },     // middle
+  { speed: 0.6, size: 1.4, alpha: 0.9 }      // near
+];
+
+// A soft glow drawn once and reused, so the glows cost one quick draw instead of a new gradient every frame
+const glowCache = new Map();
+function glowSprite(h, s, l) {
+  const hh = Math.round(h / 8) * 8;                  // a few colour steps are enough, and keep the cache small
+  const key = `${hh}-${s}-${l}`;
+  if (glowCache.has(key)) return glowCache.get(key);
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const g = c.getContext('2d');
+  const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grad.addColorStop(0, `hsla(${hh}, ${s}%, ${l}%, 1)`);
+  grad.addColorStop(0.25, `hsla(${hh}, ${s}%, ${l}%, 0.45)`);
+  grad.addColorStop(1, `hsla(${hh}, ${s}%, ${l}%, 0)`);
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 64, 64);
+  glowCache.set(key, c);
+  return c;
+}
+
+// Makes the background stars. Each one belongs to a depth layer and twinkles at its own pace.
 function makeDust() {
   dust = [];
   for (let i = 0; i < DUST_COUNT; i++) {
     const spot = randomSpotOutsideText();
+    const layer = DUST_LAYERS[Math.floor(Math.random() * DUST_LAYERS.length)];
     dust.push({
       x: spot.x, y: spot.y,
-      size: 0.5 + Math.random() * 1.2,
-      phase: Math.random() * Math.PI * 2
+      layer,
+      size: layer.size * (0.7 + Math.random() * 0.6),
+      phase: Math.random() * Math.PI * 2,
+      twinkleSpeed: 0.6 + Math.random() * 1.6,   // each star has its own twinkle speed
+      tint: Math.random() < 0.25 ? pickTint() : null
     });
   }
 }
@@ -457,12 +501,27 @@ function update(now) {
 
 /* ---------- 6. DRAW (paints one frame, runs every frame) ---------- */
 
-// The background stars: they twinkle slowly and never move
+// The background stars: they move up with the scroll at their own depth, and twinkle
 function drawDust(t) {
+  const scrollY = window.scrollY;
   for (const s of dust) {
-    const twinkle = glimmer(t * 1.3 + s.phase);
-    ctx.fillStyle = `rgba(255, 255, 255, ${0.5 * twinkle})`;   // can go all the way to black
-    ctx.fillRect(s.x, s.y, s.size, s.size);
+    // Each layer moves at its own speed, and a star that leaves the top comes back in at the bottom
+    const y = ((s.y - scrollY * s.layer.speed) % H + H) % H;
+    const twinkle = glimmer(t * s.twinkleSpeed + s.phase);     // 0 to 1
+    const a = s.layer.alpha * (0.2 + 0.8 * twinkle);          // pulses between faint and full
+
+    const col = s.tint;
+    ctx.fillStyle = col ? `hsla(${col.h}, ${col.s}%, ${col.l}%, ${a})` : `rgba(255, 255, 255, ${a})`;
+    ctx.fillRect(s.x, y, s.size, s.size);
+
+    // Only the near stars get a glow, and only when they are at their brightest
+    if (s.layer === DUST_LAYERS[DUST_LAYERS.length - 1] && twinkle > 0.5) {
+      const r = s.size * 4;
+      const c = col || { h: 220, s: 40, l: 95 };
+      ctx.globalAlpha = 0.35 * a;
+      ctx.drawImage(glowSprite(c.h, c.s, c.l), s.x + s.size / 2 - r, y + s.size / 2 - r, r * 2, r * 2);
+      ctx.globalAlpha = 1;
+    }
   }
 }
 
@@ -618,12 +677,19 @@ function drawStars(radius, t) {
     const bright = glimmer(t * s.flow + s.phase);
     if (bright * fade < 0.01) continue;
 
-    ctx.fillStyle = `hsla(${hue}, 85%, 70%, ${0.25 * fade * bright})`;   // the soft glow
-    ctx.beginPath();
-    ctx.arc(s.x, s.y, size * 3, 0, Math.PI * 2);
-    ctx.fill();
+    // Tinted stars use their own colour; the rest keep the drifting blue sheen
+    const tint = s.tint;
+    const glowH = tint ? tint.h : hue, glowS = tint ? tint.s : 85;
+    const midH = tint ? tint.h : hue, midS = tint ? tint.s : 75, midL = tint ? tint.l : 80;
 
-    ctx.fillStyle = `hsla(${hue}, 75%, 80%, ${0.8 * fade * bright})`;    // the bright middle
+    // The soft glow: a pre-drawn sprite, so it costs one quick draw
+    const r = size * 6;
+    ctx.globalAlpha = 0.5 * fade * bright;
+    ctx.drawImage(glowSprite(glowH, glowS, 70), s.x - r, s.y - r, r * 2, r * 2);
+    ctx.globalAlpha = 1;
+
+    // The bright middle
+    ctx.fillStyle = `hsla(${midH}, ${midS}%, ${midL}%, ${0.8 * fade * bright})`;
     ctx.beginPath();
     ctx.arc(s.x, s.y, size, 0, Math.PI * 2);
     ctx.fill();

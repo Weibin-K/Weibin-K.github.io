@@ -140,8 +140,31 @@ a.post:hover h3 {
 .project h1 {
   margin-bottom: 8px;
 }
+/* Spacing on project pages, halved: the gap between two sections was about 212px and is now about 106px */
 .project section {
-  margin-top: 32px;
+  margin-top: 16px;
+  padding: 45px 24px;
+}
+.project p {
+  margin: 0.5em 0;               /* paragraph gap halved (was 1em) */
+}
+.project .highlights {
+  padding-left: 20px;
+  margin: 0;
+}
+.project .highlights li {
+  margin: 6px 0;
+}
+.ig-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+.ig-link svg {
+  width: 22px;
+  height: 22px;
+  flex: none;
 }
 .project img,
 .project video {
@@ -167,6 +190,12 @@ a.post:hover h3 {
   aspect-ratio: 1 / 1;
   object-fit: cover;
   margin: 0;
+}
+/* A photo that spans the whole row, shown uncropped */
+.gallery img.full {
+  grid-column: 1 / -1;
+  aspect-ratio: auto;
+  object-fit: contain;
 }
 
 section h2 {

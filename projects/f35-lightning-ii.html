@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The F-35 Lightning II: how a fifth-generation fighter works | Kong Weibin</title>
+<meta name="description" content="A detailed look at the F-35 Lightning II: its three variants, how the STOVL version takes off vertically, its stealth and sensors, and the criticism it has faced.">
+<!-- Loads three.js (a 3D library) for the interactive F-35 model -->
+<script type="importmap">
+{ "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<!-- The shared looks are in ../style.css -->
+<style>
+  /* The 3D viewer for this post only */
+  .viewer {
+    position: relative;
+    height: 440px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 40%, rgba(110, 50, 190, 0.35), #05040d 70%);
+  }
+  .viewer canvas { display: block; width: 100% !important; height: 100% !important; }
+  .viewer-fallback { padding: 20px; color: var(--muted); }
+  .viewer-controls { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+  .share-btn {
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+    font: inherit;
+  }
+  .share-btn:hover { border-color: var(--accent); }
+  .share-btn.on { border-color: var(--accent); color: var(--accent); }
+  .demo-note { font-size: 13px; color: var(--muted); }
+  .data-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 15px; }
+  .data-table th, .data-table td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; }
+  .data-table th { color: var(--accent); font-weight: 600; }
+  .timeline li, .sources li { margin: 8px 0; }
+</style>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+<nav>
+  <a href="../index.html#hobbies">Back to hobbies</a>
+</nav>
+
+<main class="project">
+
+  <header>
+    <p class="meta">Hobbies | December 2026</p>
+    <h1>The F-35 Lightning II: how a fifth-generation fighter works</h1>
+    <p class="summary">One aircraft, three versions, and a lot of engineering. This is what makes the F-35 different, and how it gets off the ground.</p>
+  </header>
+
+  <img class="header-image" src="images/f35/f35-rollout.webp" alt="The F-35 on display with its cockpit canopy open, lit against a smoky background and an audience in silhouette in the foreground">
+
+  <section>
+    <h2>What the F-35 is</h2>
+    <p>
+      The F-35 Lightning II is a single-seat, single-engine stealth fighter built by Lockheed Martin. It was
+      designed as one aircraft that could replace several older types, with the same basic airframe adapted
+      for different air forces and different ways of taking off and landing. It is usually described as a
+      fifth-generation fighter, which means it combines low radar visibility, advanced sensors and a network
+      that shares what it sees with other aircraft and ground units.
+    </p>
+    <p>
+      The programme was a partnership between the United States and several allied nations, which helped share
+      the cost of development and gave the partners a say in its design.
+    </p>
+  </section>
+
+  <section>
+    <h2>Three versions, one design</h2>
+    <p>
+      The F-35 comes in three variants. They share most of their structure, systems and software, but each is
+      built for a different way of operating:
+    </p>
+    <ul>
+      <li><strong>F-35A:</strong> the conventional version, for runways. It is the simplest and most common variant.</li>
+      <li><strong>F-35B:</strong> the short take-off, vertical landing (STOVL) version. It can take off from a short strip and land vertically, which lets it operate from small ships and rough sites.</li>
+      <li><strong>F-35C:</strong> the carrier version. It has larger wings and a tail hook, and is built for the stresses of carrier landings.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>How the F-35B takes off vertically</h2>
+    <p>
+      Taking off vertically needs more lifting force than a normal aircraft can get from its wings at a standstill.
+      A conventional jet gets its lift from air moving over the wings, which needs forward speed first. The F-35B
+      solves this with a vertical lift fan built into the fuselage, which is driven by the engine through a shaft.
+      The engine's rear nozzle can also swivel downward to push the exhaust straight down.
+    </p>
+    <p>
+      Together, the lift fan and the swivelling nozzle give enough downward thrust to lift the aircraft off the
+      ground. Once it is airborne, the pilot transitions to forward flight, and the wings take over the lift. The
+      whole sequence is controlled by the flight computers, which balance the thrust from the engine and the fan
+      so that the aircraft stays level.
+    </p>
+    <p>
+      The key number behind any vertical take-off is the thrust-to-weight ratio. If the thrust pushing down is
+      greater than the aircraft's weight, the aircraft rises. A heavier load means less margin, which is why fuel
+      and weapon weight matter so much for the F-35B.
+    </p>
+  </section>
+
+  <section>
+    <h2>Explore the F-35 in 3D</h2>
+    <p>
+      Drag to rotate and scroll (or pinch) to zoom. Switch on the lift fan to see the part that makes the
+      F-35B's vertical take-off possible.
+    </p>
+    <div class="viewer" id="viewer3d">
+      <p class="viewer-fallback">Loading the 3D view…</p>
+    </div>
+    <div class="viewer-controls">
+      <button class="share-btn" id="spin-toggle" type="button">Pause spin</button>
+      <button class="share-btn" id="fan-toggle" type="button">Show lift fan (F-35B)</button>
+      <button class="share-btn" id="view-reset" type="button">Reset view</button>
+    </div>
+    <p class="demo-note">
+      A simplified model drawn for this post. It is not to scale and it is not an official Lockheed Martin model.
+    </p>
+  </section>
+
+  <section>
+    <h2>Take-off simulator</h2>
+    <p>
+      Choose a take-off, set the weight and press Run. The model is simple and uses illustrative numbers, so it shows
+      how the forces change the result, not the aircraft's real performance.
+    </p>
+    <div class="sim-controls">
+      <div class="sim-scenarios">
+        <button class="share-btn sc on" type="button" data-sc="A">Runway (F-35A)</button>
+        <button class="share-btn sc" type="button" data-sc="B">Short take-off (F-35B)</button>
+        <button class="share-btn sc" type="button" data-sc="C">Vertical take-off (F-35B)</button>
+      </div>
+      <label class="sim-weight">
+        Take-off weight: <strong><span id="mass-out">25,000</span> kg</strong>
+        <input type="range" id="mass" min="14000" max="32000" step="500" value="25000">
+      </label>
+      <button class="share-btn" type="button" id="run">Run</button>
+    </div>
+    <p id="scenario-note" class="demo-note"></p>
+    <canvas id="sim-chart" width="800" height="300" aria-label="Height against distance for the take-off"></canvas>
+    <p id="sim-result" class="sim-result"></p>
+    <p class="demo-note">
+      Simplified: a fixed air density and lift coefficient, no wind, and no fuel burn during the run.
+    </p>
+  </section>
+
+  <section>
+    <h2>Stealth</h2>
+    <p>
+      Stealth is about making the aircraft hard to detect by radar. The F-35 does this through its shape,
+      which angles surfaces away from the radar source, through radar-absorbing materials, and through internal
+      weapons bays, so that missiles and bombs are not hanging on the outside of the wings, where they would
+      reflect radar. Stealth is never complete, but it reduces how early an enemy can detect and track the aircraft.
+    </p>
+  </section>
+
+  <section>
+    <h2>Sensors and the pilot's view</h2>
+    <p>
+      The F-35 carries an active electronically scanned array (AESA) radar, which can scan quickly and track many
+      targets at once. Its Distributed Aperture System uses six infrared cameras around the aircraft to give the
+      pilot a view in every direction, including through the floor. The pilot sees this on a helmet-mounted
+      display, so the information is shown where they are looking, rather than only on panels.
+    </p>
+    <p>
+      Sensor fusion combines the radar, the infrared cameras and the electronic warfare systems into one picture.
+      That is the main reason the F-35 is described as a sensor platform, not only a fighter.
+    </p>
+  </section>
+
+  <section>
+    <h2>The criticism</h2>
+    <p>
+      The F-35 has been criticised for its cost, for delays in its development, and for the complexity of its
+      software and maintenance. Supporters argue that many of these problems come from a programme that tried to
+      deliver three aircraft and a lot of new technology at once, and that the aircraft's capability is now well
+      established. The debate is worth following if you want to understand how modern defence projects are judged.
+    </p>
+  </section>
+
+  <section>
+    <h2>The name: Lightning II, and the numbers</h2>
+    <p>
+      The F-35's official name, "Lightning II", was announced by the US Air Force on 7 July 2006 in Fort Worth.
+      It honours the P-38 Lightning, a Second World War fighter that also flew strike missions. It also recalls the
+      British Lightning, a supersonic jet built by English Electric in the 1950s. The "II" is a US convention, which
+      is why the British version is simply called the Lightning.
+    </p>
+    <p>
+      The designation follows the US military system: F for fighter, then a number. The jump from F-23 to F-35 is
+      often discussed, but I could not find an official reason for it in the sources I checked, so I have not guessed one.
+      The F-35 also kept the X-35 number it had as a demonstrator, which is worth knowing when you read older reports.
+    </p>
+  </section>
+
+  <section>
+    <h2>Lockheed Martin: sales, earnings and the stock</h2>
+    <p>
+      Lockheed Martin is the company that builds the F-35. Its sales are dominated by defence work, and the F-35
+      is its biggest single programme. The table below uses the company's full-year results and its January 2026
+      guidance. Figures are in US dollars.
+    </p>
+    <table class="data-table">
+      <thead>
+        <tr><th>Year</th><th>Net sales</th><th>Net earnings</th><th>Diluted EPS</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>2021</td><td>$67.0 bn</td><td>$6.3 bn</td><td>$22.76</td></tr>
+        <tr><td>2022</td><td>$66.0 bn</td><td>$5.7 bn</td><td>$21.66</td></tr>
+        <tr><td>2023</td><td>$67.6 bn</td><td>$6.9 bn</td><td>$27.55</td></tr>
+        <tr><td>2024</td><td>$71.0 bn</td><td>$5.3 bn</td><td>$22.31</td></tr>
+        <tr><td>2025</td><td>$75.0 bn (about +6%)</td><td>$5.0 bn</td><td>$21.49</td></tr>
+        <tr><td>2026 (guidance)</td><td>$77.5 to $80.0 bn</td><td>not given</td><td>$29.35 to $30.25</td></tr>
+      </tbody>
+    </table>
+    <p class="demo-note">
+      2025 earnings include a $479 million pension charge and a $950 million loss on a classified Aeronautics programme.
+      In the first quarter of 2026 the company earned $1.5 billion, or $6.44 a share, and reaffirmed its guidance.
+      Its backlog at the end of 2025 was a record $194 billion.
+    </p>
+    <p>
+      <strong>Stock:</strong> the share price closed at $624.79 on 24 December 2026, within a 52-week range of
+      $476.54 to $692.00. Share prices change every day, so check a live quote before you rely on this. This is
+      information, not investment advice.
+    </p>
+  </section>
+
+  <section>
+    <h2>Contracts: the timeline so far</h2>
+    <ul class="timeline">
+      <li><strong>July 2006:</strong> the name Lightning II is announced.</li>
+      <li><strong>December 2022:</strong> Lots 15 to 17 are finalised. The deal covers up to 398 jets, worth about $30 billion. It includes 145 aircraft for Lot 15, 127 for Lot 16 and up to 126 for Lot 17 as an option.</li>
+      <li><strong>December 2024:</strong> an $11.8 billion agreement for Lot 18, covering 148 aircraft.</li>
+      <li><strong>29 September 2025:</strong> a $12.5 billion modification finalises Lot 18 and adds the scope for Lot 19, 148 more aircraft. Lots 18 and 19 together cover up to 296 jets, worth about $24.3 billion with the December 2024 contract.</li>
+      <li><strong>2026:</strong> deliveries under these lots begin. The engine contract for Lot 19 was planned for spring 2026, and I could not confirm whether it has been awarded.</li>
+    </ul>
+    <p class="demo-note">
+      Not yet verified: the company's sales and earnings for 2016 to 2020, the contracts before 2022, and the revised 2026
+      guidance from the second quarter. I'd fill these in from the company's annual reports before publishing.
+    </p>
+  </section>
+
+  <section>
+    <h2>Sources</h2>
+    <ul class="sources">
+      <li><a href="https://investors.lockheedmartin.com/news-releases/news-release-details/lockheed-martin-reports-fourth-quarter-and-full-year-2025/" target="_blank" rel="noopener">Lockheed Martin: fourth quarter and full year 2025 results</a></li>
+      <li><a href="https://news.lockheedmartin.com/2026-04-23-Lockheed-Martin-Reports-First-Quarter-2026-Financial-Results" target="_blank" rel="noopener">Lockheed Martin: first quarter 2026 results</a></li>
+      <li><a href="https://www.sec.gov/Archives/edgar/data/936468/000093646823000009/lmt-20221231.htm" target="_blank" rel="noopener">Lockheed Martin: FY2022 Form 10-K</a></li>
+      <li><a href="https://news.lockheedmartin.com/2022-12-30-Pentagon-and-Lockheed-Martin-Finalize-Lot-15-17-Agreement,-Capping-a-Year-of-International-Growth" target="_blank" rel="noopener">Lockheed Martin: Lots 15 to 17 agreement (2022)</a></li>
+      <li><a href="https://www.defensenews.com/air/2025/09/30/pentagon-awards-contract-for-newest-f-35s/" target="_blank" rel="noopener">Defense News: Lots 18 and 19 contract (2025)</a></li>
+      <li><a href="https://breakingdefense.com/2025/09/lockheed-pentagon-finalize-deal-for-296-f-35s/" target="_blank" rel="noopener">Breaking Defense: 296 F-35s (2025)</a></li>
+      <li><a href="https://www.af.mil/News/Article-Display/Article/130499/lightning-ii-moniker-given-to-joint-strike-fighter" target="_blank" rel="noopener">US Air Force: "Lightning II" moniker (2006)</a></li>
+      <li><a href="https://markets.financialcontent.com/sandiego/quote?Symbol=NY%3ALMT" target="_blank" rel="noopener">Share price and 52-week range (quote page)</a></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Why I find it interesting</h2>
+    <p>
+      The F-35 brings together aerodynamics, propulsion, control systems, sensors and software, and it has to work
+      in all of them at once. Watching how a vertical take-off works, and what has to balance for it to happen, is
+      a good way to see how these parts depend on each other. That is what I want to explore in the rest of this post.
+    </p>
+  </section>
+
+</main>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const host = document.getElementById('viewer3d');
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+} catch (err) {
+  host.querySelector('.viewer-fallback').textContent =
+    'The 3D view needs WebGL, which this browser does not seem to support.';
+}
+
+if (renderer) {
+  host.querySelector('.viewer-fallback').remove();
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  host.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+  const startPos = new THREE.Vector3(6, 2.4, 7.5);
+  const startTarget = new THREE.Vector3(0, 0, 0);
+  camera.position.copy(startPos);
+
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.target.copy(startTarget);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.enablePan = false;
+  controls.minDistance = 4;
+  controls.maxDistance = 16;
+  controls.autoRotate = !reduceMotion;
+  controls.autoRotateSpeed = 1.0;
+  controls.update();
+
+  // Lights
+  scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+  const key = new THREE.DirectionalLight(0xffffff, 1.3);
+  key.position.set(5, 8, 4);
+  scene.add(key);
+  const rim = new THREE.DirectionalLight(0xb48ae0, 0.9);
+  rim.position.set(-6, 2, -4);
+  scene.add(rim);
+
+  // Materials
+  const grey = new THREE.MeshStandardMaterial({ color: 0x9aa3ad, metalness: 0.5, roughness: 0.45 });
+  const wingMat = grey.clone();
+  wingMat.side = THREE.DoubleSide;
+  const dark = new THREE.MeshStandardMaterial({ color: 0x2a2f36, metalness: 0.6, roughness: 0.5 });
+  const glass = new THREE.MeshStandardMaterial({ color: 0x3a6fb0, metalness: 0.9, roughness: 0.1, transparent: true, opacity: 0.85 });
+  const gold = new THREE.MeshStandardMaterial({ color: 0xffd36b, emissive: 0x553300, metalness: 0.4, roughness: 0.4 });
+
+  // The aircraft, simplified and not to scale. The nose points to +z.
+  const jet = new THREE.Group();
+
+  // Fuselage: a lathe profile (radius, length) turned into a body, then laid along z
+  const profile = [
+    [0.02, 3.3], [0.18, 3.1], [0.32, 2.6], [0.42, 1.8], [0.46, 0.9],
+    [0.46, -0.4], [0.42, -1.4], [0.36, -2.4], [0.28, -3.0], [0.22, -3.2], [0, -3.25]
+  ].map(([r, z]) => new THREE.Vector2(r, z));
+  const fuselageGeo = new THREE.LatheGeometry(profile, 32);
+  fuselageGeo.rotateX(Math.PI / 2);
+  const fuselage = new THREE.Mesh(fuselageGeo, grey);
+  fuselage.scale.set(1, 0.85, 1);
+  jet.add(fuselage);
+
+  // Canopy
+  const canopy = new THREE.Mesh(
+    new THREE.SphereGeometry(0.4, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2), glass
+  );
+  canopy.scale.set(0.9, 0.55, 1.6);
+  canopy.position.set(0, 0.36, 1.1);
+  jet.add(canopy);
+
+  // Air intake under the fuselage
+  const intake = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.22, 1.2), dark);
+  intake.position.set(0, -0.36, 0.7);
+  jet.add(intake);
+
+  // Wings: a trapezoid, extruded to a thin plate and laid flat. The left wing is a mirror of the right.
+  const wingShape = new THREE.Shape();
+  wingShape.moveTo(0.4, 1.2);
+  wingShape.lineTo(3.0, 0.2);
+  wingShape.lineTo(3.0, -1.0);
+  wingShape.lineTo(0.4, -2.2);
+  wingShape.closePath();
+  const wingGeo = new THREE.ExtrudeGeometry(wingShape, { depth: 0.08, bevelEnabled: false });
+  wingGeo.rotateX(Math.PI / 2);
+  const rightWing = new THREE.Mesh(wingGeo, wingMat);
+  rightWing.position.set(0, 0.05, 0);
+  jet.add(rightWing);
+  const leftWing = new THREE.Mesh(wingGeo, wingMat);
+  leftWing.position.set(0, 0.05, 0);
+  leftWing.scale.set(-1, 1, 1);
+  jet.add(leftWing);
+
+  // Tail: two canted fins and two small tailplanes
+  for (const side of [-1, 1]) {
+    const fin = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.9, 1.1), grey);
+    fin.position.set(side * 0.55, 0.55, -2.6);
+    fin.rotation.z = side * -0.25;
+    jet.add(fin);
+
+    const plane = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.06, 0.7), grey);
+    plane.position.set(side * 0.7, 0.05, -2.7);
+    jet.add(plane);
+  }
+
+  // Engine nozzle at the back
+  const nozzleGeo = new THREE.CylinderGeometry(0.28, 0.36, 0.5, 24);
+  nozzleGeo.rotateX(Math.PI / 2);
+  const nozzle = new THREE.Mesh(nozzleGeo, dark);
+  nozzle.position.set(0, 0, -3.5);
+  jet.add(nozzle);
+
+  // Landing gear: a strut and a wheel for the nose and for each main wheel
+  const gearPositions = [[0, 1.6], [-0.6, -0.4], [0.6, -0.4]];
+  for (const [x, z] of gearPositions) {
+    const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.7, 8), dark);
+    strut.position.set(x, -0.6, z);
+    jet.add(strut);
+    const wheelGeo = new THREE.CylinderGeometry(0.16, 0.16, 0.08, 16);
+    wheelGeo.rotateZ(Math.PI / 2);
+    const wheel = new THREE.Mesh(wheelGeo, dark);
+    wheel.position.set(x, -0.98, z);
+    jet.add(wheel);
+  }
+
+  // The lift fan (F-35B only): a gold ring and disc in the fuselage, hidden until you switch it on
+  const liftFan = new THREE.Group();
+  const fanRing = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.04, 8, 32), gold);
+  fanRing.rotation.x = Math.PI / 2;
+  liftFan.add(fanRing);
+  const fanDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.02, 32), gold);
+  liftFan.add(fanDisc);
+  liftFan.position.set(0, 0.05, 0.1);
+  liftFan.visible = false;
+  jet.add(liftFan);
+
+  scene.add(jet);
+
+  // Buttons
+  const spinBtn = document.getElementById('spin-toggle');
+  spinBtn.addEventListener('click', () => {
+    controls.autoRotate = !controls.autoRotate;
+    spinBtn.textContent = controls.autoRotate ? 'Pause spin' : 'Resume spin';
+  });
+  if (reduceMotion) spinBtn.textContent = 'Resume spin';
+
+  const fanBtn = document.getElementById('fan-toggle');
+  fanBtn.addEventListener('click', () => {
+    liftFan.visible = !liftFan.visible;
+    fanBtn.classList.toggle('on', liftFan.visible);
+    fanBtn.textContent = liftFan.visible ? 'Hide lift fan' : 'Show lift fan (F-35B)';
+  });
+
+  document.getElementById('view-reset').addEventListener('click', () => {
+    camera.position.copy(startPos);
+    controls.target.copy(startTarget);
+    controls.update();
+  });
+
+  // Keep the picture the right shape when the window or the phone rotates
+  function resize() {
+    const w = host.clientWidth;
+    const h = host.clientHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  renderer.setAnimationLoop(() => {
+    controls.update();
+    renderer.render(scene, camera);
+  });
+}
+</script>
+</body>
+</html>

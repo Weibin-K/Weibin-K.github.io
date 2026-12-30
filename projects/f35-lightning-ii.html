@@ -42,6 +42,12 @@
   .data-table th, .data-table td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; }
   .data-table th { color: var(--accent); font-weight: 600; }
   .timeline li, .sources li { margin: 8px 0; }
+  .sim-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 12px 0; }
+  .sim-scenarios { display: flex; flex-wrap: wrap; gap: 8px; }
+  .sim-weight { color: var(--muted); }
+  .sim-weight input { display: block; width: 260px; max-width: 100%; margin-top: 6px; }
+  #sim-chart { width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); background: #05040d; }
+  .sim-result { margin-top: 12px; line-height: 1.7; }
 </style>
 <link rel="stylesheet" href="../style.css">
 </head>
@@ -455,6 +461,134 @@ if (renderer) {
     renderer.render(scene, camera);
   });
 }
+</script>
+<script>
+// Take-off simulator. Simplified: illustrative numbers, no wind, no fuel burn.
+(function () {
+  const G = 9.81, RHO = 1.225, WING = 42.7, CD = 0.03, CL_MAX = 1.5, MU = 0.02, RAMP = 3, DT = 0.02;
+  const deg = Math.PI / 180;
+  const SCEN = {
+    A: { name: 'Runway take-off (F-35A)', Th: 230e3, Tv: 0,
+         note: 'Full thrust along the runway. The wings lift the jet once it is fast enough.' },
+    B: { name: 'Short take-off (F-35B)', Th: 230e3 * Math.cos(20 * deg), Tv: 230e3 * Math.sin(20 * deg),
+         note: 'The nozzle tilts 20 degrees down, so part of the thrust lifts the jet and the roll is shorter.' },
+    C: { name: 'Vertical take-off (F-35B)', Th: 0, Tv: 190e3,
+         note: 'The lift fan and the swivelling nozzle push straight down. The vertical thrust has to beat the weight, so the load limits this.' }
+  };
+  let current = 'A';
+
+  // Runs one take-off and returns what happened, plus the path for the chart
+  function simulate(sc, m) {
+    const W = m * G;
+    let t = 0, x = 0, y = 0, v = 0, vy = 0, maxY = 0;
+    let liftoff = null;
+    const trail = [];
+    for (let i = 0; i < 3000; i++) {                 // at most 60 seconds
+      const f = Math.min(1, t / RAMP);                 // engines spool up over three seconds
+      const Th = sc.Th * f, Tv = sc.Tv * f;
+      const q = 0.5 * RHO * v * v;
+      const lift = q * WING * CL_MAX;
+      const drag = q * WING * CD;
+
+      if (y <= 0 && lift + Tv < W) {
+        // On the ground: the wheels carry the rest of the weight and rolling friction slows the roll
+        const normal = W - lift - Tv;
+        const friction = v > 0 ? MU * normal : 0;
+        v = Math.max(0, v + ((Th - drag - friction) / m) * DT);
+        vy = 0;
+        y = 0;
+      } else {
+        if (liftoff === null) liftoff = { t, x, v };
+        v = Math.max(0, v + ((Th - drag) / m) * DT);
+        vy += ((lift + Tv - W) / m) * DT;
+        y += vy * DT;
+        if (y < 0) { y = 0; vy = 0; }
+      }
+      x += v * DT;
+      t += DT;
+      if (y > maxY) maxY = y;
+      if (i % 5 === 0) trail.push({ x, y });
+      if (y > 300) break;
+      if (liftoff && t - liftoff.t > 20) break;
+    }
+    return { liftoff, trail, maxY, x };
+  }
+
+  const canvas = document.getElementById('sim-chart');
+  const ctx = canvas.getContext('2d');
+  function draw(result) {
+    const w = canvas.width, h = canvas.height, pad = 40;
+    ctx.clearRect(0, 0, w, h);
+    const maxX = Math.max(200, ...result.trail.map(p => p.x)) * 1.05;
+    const maxY = Math.max(50, result.maxY * 1.2);
+    const sx = p => pad + (p.x / maxX) * (w - pad * 2);
+    const sy = p => h - pad - (p.y / maxY) * (h - pad * 2);
+    // axes
+    ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+    ctx.beginPath();
+    ctx.moveTo(pad, pad); ctx.lineTo(pad, h - pad); ctx.lineTo(w - pad, h - pad);
+    ctx.stroke();
+    ctx.fillStyle = '#9a9ab0';
+    ctx.font = '13px Arial, sans-serif';
+    ctx.fillText('Height (m)', 6, pad - 12);
+    ctx.fillText('Distance along the ground (m)', w - pad - 210, h - 12);
+    ctx.fillText(Math.round(maxY) + ' m', 4, pad + 4);
+    // the path
+    ctx.strokeStyle = '#7dff3a';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    result.trail.forEach((p, i) => (i ? ctx.lineTo(sx(p), sy(p)) : ctx.moveTo(sx(p), sy(p))));
+    ctx.stroke();
+    // the lift-off point
+    if (result.liftoff) {
+      const p = { x: result.liftoff.x, y: 0 };
+      ctx.fillStyle = '#ff5f9e';
+      ctx.beginPath();
+      ctx.arc(sx(p), sy(p), 6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function run() {
+    const sc = SCEN[current];
+    const m = Number(document.getElementById('mass').value);
+    const W = m * G;
+    const r = simulate(sc, m);
+    const result = document.getElementById('sim-result');
+    if (r.liftoff) {
+      const kmh = (r.liftoff.v * 3.6).toFixed(0);
+      if (current === 'C') {
+        result.textContent = `Lifted off vertically after ${r.liftoff.t.toFixed(1)} s, with no roll along the ground. ` +
+          `Highest point in the run: ${r.maxY.toFixed(0)} m.`;
+      } else {
+        result.textContent = `Lifted off after ${r.liftoff.t.toFixed(1)} s, having rolled ${r.liftoff.x.toFixed(0)} m, ` +
+          `at about ${kmh} km/h. Highest point in the run: ${r.maxY.toFixed(0)} m.`;
+      }
+    } else if (current === 'C') {
+      result.textContent = `Could not lift off: the vertical thrust (${(sc.Tv / 1000).toFixed(0)} kN) is less than the weight ` +
+        `(${(W / 1000).toFixed(0)} kN). Try a lighter load.`;
+    } else {
+      result.textContent = 'Did not lift off: the wings could not make enough lift at this weight. Try a lighter load.';
+    }
+    document.getElementById('scenario-note').textContent = sc.note;
+    draw(r);
+  }
+
+  document.querySelectorAll('.sc').forEach(btn => {
+    btn.addEventListener('click', () => {
+      current = btn.dataset.sc;
+      document.querySelectorAll('.sc').forEach(b => b.classList.toggle('on', b === btn));
+      run();
+    });
+  });
+  const mass = document.getElementById('mass');
+  mass.addEventListener('input', () => {
+    document.getElementById('mass-out').textContent = Number(mass.value).toLocaleString('en-US');
+    run();
+  });
+  document.getElementById('run').addEventListener('click', run);
+  run();
+})();
 </script>
 </body>
 </html>
